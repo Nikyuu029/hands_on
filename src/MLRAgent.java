@@ -5,38 +5,37 @@ public class MLRAgent extends Agent {
 
     @Override
     protected void setup() {
-        System.out.println("[" + getLocalName() + "] Agente iniciado.");
         addBehaviour(new MLRBehaviour());
-    }
-
-    @Override
-    protected void takeDown() {
-        System.out.println("[" + getLocalName() + "] Agente finalizado.");
     }
 
     private class MLRBehaviour extends OneShotBehaviour {
         @Override
         public void action() {
-            double[][] x = {
-                {1, 2}, {2, 1}, {3, 4}, {4, 3},
-                {5, 6}, {6, 5}, {7, 8}, {8, 7}
-            };
-            double[] y = {13.2, 12.1, 22.9, 22.2, 32.8, 31.9, 43.1, 42.0};
+            DataSet ds = new DataSet();
 
-            MLR model = new MLR(x, y);
+            MultipleLinearRegression mlr =
+                    new MultipleLinearRegression(ds.getXMultiple(), ds.getYMultiple());
 
-            System.out.println("Ecuación: " + model.equation());
+            double beta0 = mlr.getBeta0();
+            double beta1 = mlr.getBeta1();
+            double beta2 = mlr.getBeta2();
 
-            double[] b = model.getBetas();
-            double[][] tests = {{3, 4}, {10, 9}, {2.5, 7}};
-            for (double[] t : tests) {
-                System.out.printf("Predicción: y = %.4f + %.4f * (%.1f) + %.4f * (%.1f) = %.4f%n",
-                        b[0], b[1], t[0], b[2], t[1], model.predict(t));
-            }
+            System.out.println("Ecuacion: " + mlr.equation());
 
-            System.out.printf("R^2 = %.6f%n", model.rSquared());
+            double yPred1 = mlr.predict(new double[]{3, 4});
+            double yPred2 = mlr.predict(new double[]{10, 9});
+            double yPred3 = mlr.predict(new double[]{2.5, 7});
+            System.out.printf("Prediccion 1: y = %.4f + %.4f * (3) + %.4f * (4) = %.4f%n", beta0, beta1, beta2, yPred1);
+            System.out.printf("Prediccion 2: y = %.4f + %.4f * (10) + %.4f * (9) = %.4f%n", beta0, beta1, beta2, yPred2);
+            System.out.printf("Prediccion 3: y = %.4f + %.4f * (2.5) + %.4f * (7) = %.4f%n", beta0, beta1, beta2, yPred3);
+
+            double rSquared = mlr.calculateRSquared();
+            System.out.printf("R^2 = %.6f%n", rSquared);
 
             myAgent.doDelete();
         }
     }
+
+    @Override
+    protected void takeDown(){};
 }

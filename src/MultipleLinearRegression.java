@@ -1,6 +1,6 @@
-public class MLR extends LeastSquaresRegressor {
+public class MultipleLinearRegression extends LeastSquaresRegressor {
 
-    public MLR(double[][] x, double[] y) {
+    public MultipleLinearRegression(double[][] x, double[] y) {
         double[][] d = new double[x.length][];
         for (int i = 0; i < x.length; i++) d[i] = row(x[i]);
         fitDesign(d, y);
@@ -12,6 +12,10 @@ public class MLR extends LeastSquaresRegressor {
         System.arraycopy(x, 0, r, 1, x.length);
         return r;
     }
+
+    public double getBeta0() { return beta[0]; }
+    public double getBeta1() { return beta[1]; }
+    public double getBeta2() { return beta[2]; }
 
     public double predict(double[] x) { return predictRow(row(x)); }
 

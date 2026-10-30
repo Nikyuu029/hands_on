@@ -5,38 +5,37 @@ public class PRAgent extends Agent {
 
     @Override
     protected void setup() {
-        System.out.println("[" + getLocalName() + "] Agente iniciado.");
         addBehaviour(new PRBehaviour());
-    }
-
-    @Override
-    protected void takeDown() {
-        System.out.println("[" + getLocalName() + "] Agente finalizado.");
     }
 
     private class PRBehaviour extends OneShotBehaviour {
         @Override
         public void action() {
-            // 1. Dataset hardcodeado
-            double[] x = {1, 2, 3, 4, 5, 6, 7, 8};
-            double[] y = {5.9, 9.6, 15.9, 21.5, 30.1, 37.6, 48.0, 57.7};
-            int degree = 2;
+            DataSet ds = new DataSet();
 
-            PR model = new PR(x, y, degree);
+            PolynomialRegression pr = new PolynomialRegression(ds.getX(), ds.getY());
 
-            System.out.println("\n PR (grado " + degree + ") ");
-            System.out.println("Ecuación: " + model.equation());
+            double beta0 = pr.getBeta0();
+            double beta1 = pr.getBeta1();
+            double beta2 = pr.getBeta2();
 
-            double[] b = model.getBetas();
-            double[] tests = {3, 6, 10};
-            for (double t : tests) {
-                System.out.printf("Predicción: y = %.4f + %.4f * (%.1f) + %.4f * (%.1f)^2 = %.4f%n",
-                        b[0], b[1], t, b[2], t, model.predict(t));
-            }
+            System.out.println("Ecuacion: " + pr.equation());
 
-            System.out.printf("R^2 = %.6f%n", model.rSquared());
+            double yPred1 = pr.predict(3);
+            double yPred2 = pr.predict(10);
+            double yPred3 = pr.predict(15.8);
+            System.out.printf("Prediccion 1: y = %.4f + %.4f * (3) + %.4f * (3)^2 = %.4f%n", beta0, beta1, beta2, yPred1);
+            System.out.printf("Prediccion 2: y = %.4f + %.4f * (10) + %.4f * (10)^2 = %.4f%n", beta0, beta1, beta2, yPred2);
+            System.out.printf("Prediccion 3: y = %.4f + %.4f * (15.8) + %.4f * (15.8)^2 = %.4f%n", beta0, beta1, beta2, yPred3);
+
+            double rSquared = pr.calculateRSquared();
+            System.out.printf("R^2 = %.6f%n", rSquared);
 
             myAgent.doDelete();
         }
     }
+
+    @Override
+    protected void takeDown(){};
+
 }

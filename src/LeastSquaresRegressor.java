@@ -29,7 +29,7 @@ public abstract class LeastSquaresRegressor {
             double[] tmpRow = a[col]; a[col] = a[piv]; a[piv] = tmpRow;
             double tmp = b[col]; b[col] = b[piv]; b[piv] = tmp;
             if (Math.abs(a[col][col]) < 1e-12)
-                throw new IllegalStateException("no se pueden calcular las betas.");
+                throw new IllegalStateException("no se pueden calcular las betas");
             for (int r = col + 1; r < n; r++) {
                 double f = a[r][col] / a[col][col];
                 for (int c = col; c < n; c++) a[r][c] -= f * a[col][c];
@@ -51,7 +51,7 @@ public abstract class LeastSquaresRegressor {
         return s;
     }
 
-    public double rSquared() {
+    public double calculateRSquared() {
         double mean = 0;
         for (double v : y) mean += v;
         mean /= y.length;
@@ -63,8 +63,6 @@ public abstract class LeastSquaresRegressor {
         }
         return 1.0 - sse / sst;
     }
-
-    public double[] getBetas() { return beta; }
 
     protected static String term(double coef, String name) {
         String sign = coef < 0 ? " - " : " + ";

@@ -5,36 +5,36 @@ public class SLRAgent extends Agent {
 
     @Override
     protected void setup() {
-        System.out.println("[" + getLocalName() + "] Agente iniciado.");
         addBehaviour(new SLRBehaviour());
-    }
-
-    @Override
-    protected void takeDown() {
-        System.out.println("[" + getLocalName() + "] Agente finalizado.");
     }
 
     private class SLRBehaviour extends OneShotBehaviour {
         @Override
         public void action() {
-            // 1. Dataset hardcodeado
-            double[] x = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
-            double[] y = {191, 214, 238, 259, 283, 305, 330, 352, 374, 399};
 
-            SLR model = new SLR(x, y);
+            DataSet ds = new DataSet();
 
-            System.out.println("Ecuación: " + model.equation());
+            SimpleLinearRegression slr = new SimpleLinearRegression(ds.getX(), ds.getY());
 
-            double[] tests = {5, 10, 17};
-            for (double t : tests) {
-                System.out.printf("Predicción: y = %.4f + %.4f * (%.1f) = %.4f%n",
-                        model.getBetas()[0], model.getBetas()[1], t, model.predict(t));
-            }
+            double beta0 = slr.getBeta0();
+            double beta1 = slr.getBeta1();
 
+            System.out.println("Ecuacion: " + slr.equation());
 
-            System.out.printf("R^2 = %.6f%n", model.rSquared());
+            double yPred1 = slr.predict(3);
+            double yPred2 = slr.predict(10);
+            double yPred3 = slr.predict(15.8);
+            System.out.printf("Prediccion 1: y = %.4f + %.4f * (3) = %.4f%n", beta0, beta1, yPred1);
+            System.out.printf("Prediccion 2: y = %.4f + %.4f * (10) = %.4f%n", beta0, beta1, yPred2);
+            System.out.printf("Prediccion 3: y = %.4f + %.4f * (15.8) = %.4f%n", beta0, beta1, yPred3);
+
+            double rSquared = slr.calculateRSquared();
+            System.out.printf("R^2 = %.6f%n", rSquared);
 
             myAgent.doDelete();
         }
     }
+
+    @Override
+    protected void takeDown(){};
 }

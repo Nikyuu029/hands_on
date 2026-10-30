@@ -1,8 +1,12 @@
-public class PR extends LeastSquaresRegressor {
+public class PolynomialRegression extends LeastSquaresRegressor {
 
     private final int degree;
 
-    public PR(double[] x, double[] y, int degree) {
+    public PolynomialRegression(double[] x, double[] y) {
+        this(x, y, 2);
+    }
+
+    public PolynomialRegression(double[] x, double[] y, int degree) {
         this.degree = degree;
         double[][] d = new double[x.length][];
         for (int i = 0; i < x.length; i++) d[i] = row(x[i]);
@@ -14,6 +18,10 @@ public class PR extends LeastSquaresRegressor {
         for (int j = 0; j <= degree; j++) r[j] = Math.pow(x, j);
         return r;
     }
+
+    public double getBeta0() { return beta[0]; }
+    public double getBeta1() { return beta[1]; }
+    public double getBeta2() { return beta[2]; }
 
     public double predict(double x) { return predictRow(row(x)); }
 
