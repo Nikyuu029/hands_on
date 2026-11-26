@@ -1,5 +1,9 @@
+cd /d "C:\Users\Asus\OneDrive\Escritorio\hands_on7"
+(echo bin/& echo out/& echo *.class& echo .idea/& echo *.iml) > .gitignore
 bin/
-*.class
+out/
 .idea/
-.vscode/
 *.iml
+*.class
+Thumbs.db
+desktop.ini
