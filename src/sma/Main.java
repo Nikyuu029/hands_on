@@ -6,10 +6,7 @@ import jade.core.Runtime;          // ojo: shadowing intencional de java.lang.Ru
 import jade.wrapper.AgentController;
 import jade.wrapper.ContainerController;
 
-/**
- * Arranca la plataforma JADE y crea los 3 agentes.
- * No se usa Directory Facilitator: los agentes se conocen por su nombre local.
- */
+
 public class Main {
 
     public static void main(String[] args) throws Exception {
@@ -20,7 +17,6 @@ public class Main {
 
         ContainerController contenedor = rt.createMainContainer(perfil);
 
-        // Primero los especialistas, al final la interfaz (que pide datos al usuario)
         AgentController predictivo = contenedor.createNewAgent(
                 AgenteInterfaz.AGENTE_SLR, AgenteSLR.class.getName(), null);
         AgentController estocastico = contenedor.createNewAgent(

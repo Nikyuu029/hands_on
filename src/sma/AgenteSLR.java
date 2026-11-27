@@ -9,19 +9,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * AGENTE 2: ANÁLISIS PREDICTIVO.
- * Especialista en datos históricos. Implementa Regresión Lineal Simple (SLR):
- *      y = b0 + b1 * x      (mínimos cuadrados ordinarios)
- * Devuelve la ecuación ajustada, R^2 y 5 predicciones.
- */
+
 public class AgenteSLR extends Agent {
 
     private static final int N_PREDICCIONES = 5;
 
     @Override
     protected void setup() {
-        System.out.println("[" + getLocalName() + "] Agente Predictivo (SLR) listo.");
+        System.out.println("[" + getLocalName() + "] Agente SLR");
         addBehaviour(new CyclicBehaviour() {
             private final MessageTemplate plantilla =
                     MessageTemplate.MatchPerformative(ACLMessage.REQUEST);
@@ -31,12 +26,12 @@ public class AgenteSLR extends Agent {
                 ACLMessage msg = myAgent.receive(plantilla);
                 if (msg == null) { block(); return; }
 
-                ACLMessage resp = msg.createReply();   // conserva conversationId y receptor
+                ACLMessage resp = msg.createReply();
                 try {
                     String resultado = ejecutarSLR(msg.getContent());
                     resp.setPerformative(ACLMessage.INFORM);
                     resp.setContent(resultado);
-                    System.out.println("[" + getLocalName() + "] Regresión calculada, enviando INFORM.");
+                    System.out.println("[" + getLocalName() + "] Regresión calculada");
                 } catch (Exception e) {
                     resp.setPerformative(ACLMessage.FAILURE);
                     resp.setContent(e.getMessage());
@@ -47,7 +42,6 @@ public class AgenteSLR extends Agent {
     }
 
     private String ejecutarSLR(String contenido) {
-        // ---- Lectura de datos ----
         List<double[]> puntos = new ArrayList<>();
         String encabezadoX = "x", encabezadoY = "y";
         boolean primera = true;
@@ -56,30 +50,29 @@ public class AgenteSLR extends Agent {
             linea = linea.trim();
             if (linea.isEmpty() || linea.startsWith("#")) continue;
             String[] c = linea.split("[,;\\t]");
-            if (c.length != 2) throw new IllegalArgumentException("Se esperaban 2 columnas: " + linea);
+            if (c.length != 2) throw new IllegalArgumentException("Tenia que ser 2 columnas: " + linea);
             try {
                 puntos.add(new double[] { Double.parseDouble(c[0].trim()), Double.parseDouble(c[1].trim()) });
             } catch (NumberFormatException e) {
                 if (primera) { encabezadoX = c[0].trim(); encabezadoY = c[1].trim(); }
-                else throw new IllegalArgumentException("Valor no numérico en: " + linea);
+                else throw new IllegalArgumentException("No es numero" + linea);
             }
             primera = false;
         }
         int n = puntos.size();
-        if (n < 3) throw new IllegalArgumentException("Se necesitan al menos 3 observaciones.");
+        if (n < 3) throw new IllegalArgumentException("Se necesitan 3 coordenadas minimo");
 
-        // ---- Mínimos cuadrados ----
         double sx = 0, sy = 0, sxy = 0, sxx = 0;
         for (double[] p : puntos) {
             sx += p[0]; sy += p[1]; sxy += p[0] * p[1]; sxx += p[0] * p[0];
         }
         double den = n * sxx - sx * sx;
-        if (Math.abs(den) < 1e-12) throw new IllegalArgumentException("Todos los valores de x son iguales.");
+        if (Math.abs(den) < 1e-12) throw new IllegalArgumentException("Las X son iguales");
 
         double b1 = (n * sxy - sx * sy) / den;
         double b0 = (sy - b1 * sx) / n;
 
-        // ---- R^2 ----
+        // R^2
         double media = sy / n, ssTot = 0, ssRes = 0;
         for (double[] p : puntos) {
             double est = b0 + b1 * p[0];
@@ -88,14 +81,13 @@ public class AgenteSLR extends Agent {
         }
         double r2 = (ssTot == 0) ? 1.0 : 1.0 - ssRes / ssTot;
 
-        // ---- Predicciones: 5 valores futuros siguiendo el paso medio de x ----
         double xIni = puntos.get(0)[0];
         double xFin = puntos.get(n - 1)[0];
         double paso = (xFin - xIni) / (n - 1);
         if (paso == 0) paso = 1;
 
         StringBuilder sb = new StringBuilder();
-        sb.append("Modelo: Regresión Lineal Simple (SLR)\n");
+        sb.append("SLR\n");
         sb.append(String.format(Locale.US, "Observaciones: %d%n", n));
         sb.append(String.format(Locale.US, "Ecuación ajustada: %s = %.4f %s %.4f * %s%n",
                 encabezadoY, b0, b1 >= 0 ? "+" : "-", Math.abs(b1), encabezadoX));

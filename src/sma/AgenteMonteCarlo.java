@@ -10,23 +10,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 
-/**
- * AGENTE 3: ESTOCÁSTICO.
- * Especialista en incertidumbre. Implementa Monte Carlo "Hit or Miss" para estimar
- * la ENERGÍA TOTAL (Joules) como el área bajo la curva de potencia P(t) en [0, T]:
- *
- *      E = ∫0..T P(t) dt  ≈  (aciertos / N) * (T * Pmax)
- *
- * Perfil de potencia usado: P(t) = Pmax * sin(pi * t / T)   (ver método potencia()).
- * Si en clase se usó otra curva, basta con cambiar ese único método.
- *
- * Parámetros esperados (clave=valor): p_max [W], duracion [s], n_puntos, semilla (opcional).
- */
 public class AgenteMonteCarlo extends Agent {
 
     @Override
     protected void setup() {
-        System.out.println("[" + getLocalName() + "] Agente Estocástico (Hit or Miss) listo.");
+        System.out.println("[" + getLocalName() + "] Agente Monte Carlo");
         addBehaviour(new CyclicBehaviour() {
             private final MessageTemplate plantilla =
                     MessageTemplate.MatchPerformative(ACLMessage.REQUEST);
@@ -41,7 +29,7 @@ public class AgenteMonteCarlo extends Agent {
                     String resultado = ejecutarHitOrMiss(msg.getContent());
                     resp.setPerformative(ACLMessage.INFORM);
                     resp.setContent(resultado);
-                    System.out.println("[" + getLocalName() + "] Simulación terminada, enviando INFORM.");
+                    System.out.println("[" + getLocalName() + "] Simulación terminada");
                 } catch (Exception e) {
                     resp.setPerformative(ACLMessage.FAILURE);
                     resp.setContent(e.getMessage());
@@ -51,7 +39,6 @@ public class AgenteMonteCarlo extends Agent {
         });
     }
 
-    /** Curva de potencia instantánea (W) en el instante t (s). Modificar aquí si cambia el escenario. */
     private static double potencia(double t, double pMax, double duracion) {
         return pMax * Math.sin(Math.PI * t / duracion);
     }
@@ -66,7 +53,6 @@ public class AgenteMonteCarlo extends Agent {
         }
         Random rnd = p.containsKey("semilla") ? new Random(Long.parseLong(p.get("semilla").trim())) : new Random();
 
-        // ---- Hit or Miss en el rectángulo [0,T] x [0,Pmax] ----
         long aciertos = 0;
         for (long i = 0; i < N; i++) {
             double t = rnd.nextDouble() * T;
@@ -74,14 +60,14 @@ public class AgenteMonteCarlo extends Agent {
             if (y <= potencia(t, pMax, T)) aciertos++;
         }
 
-        double areaCaja = T * pMax;                 // W * s = J
+        double areaCaja = T * pMax;
         double prop = (double) aciertos / N;
         double energia = prop * areaCaja;
         double error = areaCaja * Math.sqrt(prop * (1 - prop) / N);   // error estándar
         double exacta = 2 * pMax * T / Math.PI;     // referencia analítica
 
         StringBuilder sb = new StringBuilder();
-        sb.append("Método: Monte Carlo Hit or Miss\n");
+        sb.append("Método: Monte Carlo\n");
         sb.append(String.format(Locale.US, "Perfil: P(t) = %.2f * sin(pi*t/%.2f)  [W]%n", pMax, T));
         sb.append(String.format(Locale.US, "Puntos simulados N = %d | Aciertos = %d (%.4f)%n", N, aciertos, prop));
         sb.append(String.format(Locale.US, "Energía total estimada = %.4f J%n", energia));
@@ -97,7 +83,7 @@ public class AgenteMonteCarlo extends Agent {
             linea = linea.trim();
             if (linea.isEmpty() || linea.startsWith("#")) continue;
             int i = linea.indexOf('=');
-            if (i < 0) throw new IllegalArgumentException("Línea inválida (se esperaba clave=valor): " + linea);
+            if (i < 0) throw new IllegalArgumentException("La linea tiene que ser clave valor" + linea);
             m.put(linea.substring(0, i).trim().toLowerCase(), linea.substring(i + 1).trim());
         }
         return m;

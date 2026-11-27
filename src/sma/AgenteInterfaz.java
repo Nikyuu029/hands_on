@@ -9,17 +9,6 @@ import jade.lang.acl.MessageTemplate;
 import java.util.List;
 import java.util.Scanner;
 
-/**
- * AGENTE 1: INTERFAZ / DECISOR.
- *
- * - Punto de entrada del usuario: los datos se escriben/pegan directamente en la consola.
- * - Analiza SOLO LA ESTRUCTURA del dataset (formato, columnas, tipo de campos).
- *   NO calcula nada: ni regresiones ni simulaciones.
- * - Deduce a qué especialista enviar los datos y los enruta SIN modificarlos.
- * - Muestra por pantalla el resultado que le devuelve el especialista.
- *
- * Comunicación punto a punto: AID por nombre local, sin Directory Facilitator.
- */
 public class AgenteInterfaz extends Agent {
 
     public static final String NOMBRE = "decisor";
@@ -30,7 +19,6 @@ public class AgenteInterfaz extends Agent {
 
     private enum Enfoque { PREDICTIVO, ESTOCASTICO, DESCONOCIDO }
 
-    /** Resultado del análisis estructural: a quién enviar y por qué. */
     private static final class Diagnostico {
         final Enfoque enfoque;
         final String motivo;
@@ -44,13 +32,13 @@ public class AgenteInterfaz extends Agent {
 
     @Override
     protected void setup() {
-        System.out.println("[" + getLocalName() + "] Agente Interfaz/Decisor listo.");
+        System.out.println("[" + getLocalName() + "] Agente Interfaz listo.");
         addBehaviour(new CicloUsuario());
     }
 
     @Override
     protected void takeDown() {
-        System.out.println("[" + getLocalName() + "] Finalizando plataforma...");
+        System.out.println("[" + getLocalName() + "] Finalizando plataforma");
         // Se apaga el contenedor desde otro hilo para no bloquear al agente
         new Thread(() -> {
             try {
@@ -62,20 +50,18 @@ public class AgenteInterfaz extends Agent {
         }).start();
     }
 
-    // ------------------------------------------------------------------
-    // Ciclo de interacción con el usuario
-    // ------------------------------------------------------------------
+
     private class CicloUsuario extends CyclicBehaviour {
 
         private int contador = 0;
 
         @Override
         public void action() {
-            System.out.println("\n--------------------------------------------------------");
-            System.out.println("Escribe o pega los datos (una línea por fila/parámetro).");
-            System.out.println("Para terminar la captura, deja una línea vacía y pulsa Enter.");
-            System.out.println("Escribe 'salir' (solo) para cerrar el programa.");
-            System.out.println("--------------------------------------------------------");
+            System.out.println("Para usar el predictivo nomas poner la coordenada, para el estocastico se tiene que poner la siguiente forma\n " +
+                    "p_max = int\n" +
+                    "duracion = int\n" +
+                    "n_puntos = int\n" +
+                    "semilla = int");
 
             StringBuilder captura = new StringBuilder();
             while (true) {
@@ -87,19 +73,18 @@ public class AgenteInterfaz extends Agent {
                     return;
                 }
                 if (linea.trim().isEmpty()) {
-                    if (captura.length() > 0) break;   // fin de captura
-                    continue;                          // ignora vacías iniciales
+                    if (captura.length() > 0) break;
+                    continue;
                 }
                 captura.append(linea).append('\n');
             }
             String datos = captura.toString();
 
-            // 1) Análisis estructural (sin cálculos)
             Diagnostico d = analizarEstructura(datos);
             System.out.println("  > Análisis estructural: " + d.motivo);
 
             if (d.enfoque == Enfoque.DESCONOCIDO) {
-                System.out.println("  ! No hay agente especialista adecuado para este dataset.");
+                System.out.println("No hay agente para este dataset");
                 return;
             }
 
@@ -120,20 +105,16 @@ public class AgenteInterfaz extends Agent {
                     MessageTemplate.MatchConversationId(convId), TIMEOUT_MS);
 
             if (resp == null) {
-                System.out.println("  ! Tiempo de espera agotado: '" + destino + "' no respondió.");
+                System.out.println( destino + "' no respondió.");
             } else if (resp.getPerformative() == ACLMessage.INFORM) {
-                System.out.println("\n===== RESULTADO (" + resp.getSender().getLocalName() + ") =====");
+                System.out.println("\n Resultado = " + resp.getSender().getLocalName());
                 System.out.println(resp.getContent());
-                System.out.println("=======================================");
             } else {
-                System.out.println("  ! El especialista reportó un problema: " + resp.getContent());
+                System.out.println("  El agente tiene un problema: " + resp.getContent());
             }
         }
     }
 
-    // ------------------------------------------------------------------
-    // Análisis estructural: solo inspecciona forma, nunca calcula
-    // ------------------------------------------------------------------
     private static final String NUM = "[-+]?\\d+(\\.\\d+)?([eE][-+]?\\d+)?";
 
     private Diagnostico analizarEstructura(String contenido) {
@@ -143,10 +124,9 @@ public class AgenteInterfaz extends Agent {
                 .toList();
 
         if (lineas.isEmpty()) {
-            return new Diagnostico(Enfoque.DESCONOCIDO, "el archivo está vacío.");
+            return new Diagnostico(Enfoque.DESCONOCIDO, "está vacío.");
         }
 
-        // Caso A: todas las líneas son "clave = valor" -> escenario paramétrico
         boolean claveValor = lineas.stream()
                 .allMatch(l -> l.matches("^[A-Za-z_][A-Za-z0-9_]*\\s*=\\s*\\S.*$"));
         if (claveValor) {
@@ -155,7 +135,6 @@ public class AgenteInterfaz extends Agent {
                     + "histórica) -> escenario con incertidumbre -> Agente Estocástico (Monte Carlo).");
         }
 
-        // Caso B: tabla delimitada con columnas numéricas -> serie histórica
         for (String sep : new String[] { ",", ";", "\t" }) {
             int cols = lineas.get(0).split(sep, -1).length;
             if (cols < 2) continue;
@@ -163,7 +142,6 @@ public class AgenteInterfaz extends Agent {
             boolean mismaAnchura = lineas.stream().allMatch(l -> l.split(s, -1).length == cols);
             if (!mismaAnchura) continue;
 
-            // La primera fila puede ser encabezado (no numérica)
             int desde = esFilaNumerica(lineas.get(0), sep) ? 0 : 1;
             List<String> filas = lineas.subList(desde, lineas.size());
             boolean todoNumerico = !filas.isEmpty()
@@ -177,11 +155,11 @@ public class AgenteInterfaz extends Agent {
             }
             return new Diagnostico(Enfoque.DESCONOCIDO,
                     "tabla numérica de " + filas.size() + " filas x " + cols + " columnas: "
-                    + "se requieren exactamente 2 columnas y al menos 3 filas.");
+                    + "se necesitan 3 coordenadas minimo");
         }
 
         return new Diagnostico(Enfoque.DESCONOCIDO,
-                "estructura no reconocida (ni clave=valor ni tabla numérica delimitada).");
+                "No se ingresaron las coordenadas ni datos clave valor");
     }
 
     private static boolean esFilaNumerica(String linea, String sep) {
