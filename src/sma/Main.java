@@ -2,7 +2,7 @@ package sma;
 
 import jade.core.Profile;
 import jade.core.ProfileImpl;
-import jade.core.Runtime;          // ojo: shadowing intencional de java.lang.Runtime
+import jade.core.Runtime;
 import jade.wrapper.AgentController;
 import jade.wrapper.ContainerController;
 

@@ -39,7 +39,6 @@ public class AgenteInterfaz extends Agent {
     @Override
     protected void takeDown() {
         System.out.println("[" + getLocalName() + "] Finalizando plataforma");
-        // Se apaga el contenedor desde otro hilo para no bloquear al agente
         new Thread(() -> {
             try {
                 getContainerController().kill();
@@ -88,7 +87,6 @@ public class AgenteInterfaz extends Agent {
                 return;
             }
 
-            // 2) Enrutamiento punto a punto (REQUEST)
             String destino = (d.enfoque == Enfoque.PREDICTIVO) ? AGENTE_SLR : AGENTE_MONTECARLO;
             String convId = "sim-" + (++contador) + "-" + System.currentTimeMillis();
 
@@ -100,7 +98,6 @@ public class AgenteInterfaz extends Agent {
             myAgent.send(req);
             System.out.println("  > REQUEST enviado a '" + destino + "'. Esperando respuesta...");
 
-            // 3) Espera de la respuesta (INFORM / FAILURE) de esa conversación
             ACLMessage resp = myAgent.blockingReceive(
                     MessageTemplate.MatchConversationId(convId), TIMEOUT_MS);
 
